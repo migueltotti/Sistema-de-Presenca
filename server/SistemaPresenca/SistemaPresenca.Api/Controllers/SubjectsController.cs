@@ -78,7 +78,6 @@ public class SubjectsController(ICommandMediator commandMediator, IQueryMediator
         return Ok();
     }
 
-    // TODO: Criar endpoint para inserir professor à disciplina.
     [HttpPost("{id:guid}/professors/{professorId:guid}")]
     [Authorize("Admin")]
     [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
@@ -99,7 +98,6 @@ public class SubjectsController(ICommandMediator commandMediator, IQueryMediator
         return Ok();
     }
 
-    // TOOD: criar endpoint para remover professor da disciplina.
     [HttpDelete("{id:guid}/professors/{professorId:guid}")]
     [Authorize("Admin")]
     [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
@@ -120,7 +118,6 @@ public class SubjectsController(ICommandMediator commandMediator, IQueryMediator
         return Ok();
     }
 
-    // TOOD: criar endpoint para inserir aluno na disciplina.
     [HttpPost("{id:guid}/students/{studentId:guid}")]
     [Authorize("Admin")]
     [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
@@ -141,7 +138,6 @@ public class SubjectsController(ICommandMediator commandMediator, IQueryMediator
         return Ok();
     }
 
-    // TOOD: criar endpoint para remover aluno da disciplina.
     [HttpDelete("{id:guid}/students/{studentId:guid}")]
     [Authorize("Admin")]
     [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
