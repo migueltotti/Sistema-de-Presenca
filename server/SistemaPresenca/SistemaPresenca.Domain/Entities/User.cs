@@ -2,7 +2,7 @@
 
 namespace SistemaPresenca.Domain.Entities;
 
-public class User : BaseEntity
+public class User : BaseEntity, IEquatable<User>
 {
     public string Name { get; set; }
     public string Email { get; set; }
@@ -28,4 +28,15 @@ public class User : BaseEntity
         Role = role;
         RoomAccessPermissions = [];
     }
+
+    public bool Equals(User? other)
+    {
+        if (other is null) return false;
+        if (ReferenceEquals(this, other)) return true;
+        return Id == other.Id;
+    }
+
+    public override bool Equals(object? obj) => Equals(obj as User);
+
+    public override int GetHashCode() => Id.GetHashCode();
 }

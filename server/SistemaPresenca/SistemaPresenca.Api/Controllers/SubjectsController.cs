@@ -7,7 +7,6 @@ using SistemaPresenca.Application.Requests.Subjects;
 using SistemaPresenca.Application.Responses.Subjects;
 using SistemaPresenca.Application.UseCases.Commands.Subjects;
 using SistemaPresenca.Application.UseCases.Queries.Subjects;
-using SistemaPresenca.Domain.Enums;
 using SistemaPresenca.Domain.Models;
 
 namespace SistemaPresenca.Api.Controllers;
@@ -100,6 +99,27 @@ public class SubjectsController(ICommandMediator commandMediator, IQueryMediator
         return Ok();
     }
 
+    // TOOD: criar endpoint para remover professor da disciplina.
+    [HttpDelete("{id:guid}/professors/{professorId:guid}")]
+    [Authorize("Admin")]
+    [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(Error), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> RemoveSubjectProfessorAsync(
+        [FromRoute] Guid id,
+        [FromRoute] Guid professorId,
+        CancellationToken cancellationToken)
+    {
+        var result = await commandMediator.SendAsync(new RemoveSubjectMemberCommand(id, professorId, MemberRoleRequest.Professor), cancellationToken);
+
+        if (result.IsFailure)
+        {
+            return BadRequest(result.Error);
+        }
+
+        return Ok();
+    }
+
     // TOOD: criar endpoint para inserir aluno na disciplina.
     [HttpPost("{id:guid}/students/{studentId:guid}")]
     [Authorize("Admin")]
@@ -121,7 +141,24 @@ public class SubjectsController(ICommandMediator commandMediator, IQueryMediator
         return Ok();
     }
 
-    // TOOD: criar endpoint para remover professor da disciplina.
+    // TOOD: criar endpoint para remover aluno da disciplina.
+    [HttpDelete("{id:guid}/students/{studentId:guid}")]
+    [Authorize("Admin")]
+    [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(Error), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> RemoveSubjectStudentAsync(
+        [FromRoute] Guid id,
+        [FromRoute] Guid studentId,
+        CancellationToken cancellationToken)
+    {
+        var result = await commandMediator.SendAsync(new RemoveSubjectMemberCommand(id, studentId, MemberRoleRequest.Student), cancellationToken);
 
-    // TOOD: criar endpoint para remover aluno da disciplina.    
+        if (result.IsFailure)
+        {
+            return BadRequest(result.Error);
+        }
+
+        return Ok();
+    }
 }

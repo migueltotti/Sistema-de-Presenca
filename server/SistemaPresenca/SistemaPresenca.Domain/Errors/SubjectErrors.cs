@@ -24,6 +24,10 @@ public static class SubjectErrors
         $"SubjectErrors.{userRole}AlreadyAssigned",
         $"{userRole} is already assigned to Subject.");
 
+    public static Error UserNotAssigned(string userRole) => new(
+        $"SubjectErrors.{userRole}NotAssigned",
+        $"{userRole} is not assigned to Subject.");
+
     public static Error InvalidUpdateRequest(string description) => new(
         "SubjectErrors.InvalidUpdateRequest",
         description);
