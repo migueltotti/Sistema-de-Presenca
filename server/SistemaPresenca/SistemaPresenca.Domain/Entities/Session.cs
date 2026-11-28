@@ -39,6 +39,13 @@ public class Session : BaseEntity
 
         Subject = default!;
     }
+    
+    public void Initiate(Guid initiatedById)
+    {
+        InitiedAt = DateTime.UtcNow;
+        Status = SessionStatus.InProgress;
+        StartedById = initiatedById;
+    }
 
     public void Finalize()
     {

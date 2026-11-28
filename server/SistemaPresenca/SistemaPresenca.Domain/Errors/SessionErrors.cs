@@ -18,7 +18,7 @@ public static class SessionErrors
 
     public static Error NotInProgress=> new(
         "SessionErrors.NotInProgress",
-        "Session with provided id is has not started to be finalized.");
+        "Session with provided id is not in progress.");
 
     public static Error StudentNotFound => new(
         "SessionErrors.StudentNotFound",
@@ -27,6 +27,6 @@ public static class SessionErrors
 
     public static Error StudentAttendanceAlreadyRegistered => new(
         "SessionErrors.StudentAttendanceAlreadyRegistered",
-        "Student with provided tag id already has attendance registered for this session."
+        "Student with provided tag id has already registered attendance for this session."
     );
 }

@@ -1,4 +1,5 @@
-﻿using LiteBus.Commands.Abstractions;
+﻿using AspNetCore.Authentication.ApiKey;
+using LiteBus.Commands.Abstractions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaPresenca.Application.Requests.Session;
@@ -64,15 +65,32 @@ public class SessionsController(ICommandMediator commandMediator) : ControllerBa
         return Ok();
     }
 
-    // TODO: modificar esse endpoint para passar o id do usuário/aluno na rota e criar outro endpoint passando o tagId do aluno no body ou na rota.
+    // TODO: modificar esse endpoint para passar o id do usuário/aluno na rota.
     // Vamos separar as rotinas de registrar presença pelo esp e pela interface web.
-    [HttpPost("{id:guid}/attendance")]
+    [HttpPost("{id:guid}/attendance/{userId:guid}")]
     [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(Error), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> RegisterAttendanceAsync([FromRoute] Guid id, [FromBody] RegisterAttendanceRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult> RegisterAttendanceAsync([FromRoute] Guid id, [FromRoute] Guid userId, CancellationToken cancellationToken)
     {
-        var result = await commandMediator.SendAsync(new RegisterAttendanceCommand(id, request.StudentTagId), cancellationToken);
+        // var result = await commandMediator.SendAsync(new RegisterAttendanceByTagIdCommand(id, userId), cancellationToken);
+        //
+        // if (result.IsFailure)
+        // {
+        //     return BadRequest(result.Error);
+        // }
+
+        return Ok();
+    }
+
+    [HttpPost("{id:guid}/attendance/tag-id/{userTagId:required}")]
+    [Authorize(AuthenticationSchemes = ApiKeyDefaults.AuthenticationScheme)]
+    [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(Error), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult> RegisterAttendanceByTagIdAsync([FromRoute] Guid id, [FromRoute] string userTagId, CancellationToken cancellationToken)
+    {
+        var result = await commandMediator.SendAsync(new RegisterAttendanceByTagIdCommand(id, userTagId), cancellationToken);
 
         if (result.IsFailure)
         {

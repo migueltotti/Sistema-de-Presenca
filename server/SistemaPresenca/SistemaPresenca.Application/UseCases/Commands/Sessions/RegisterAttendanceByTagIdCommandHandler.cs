@@ -7,24 +7,24 @@ using SistemaPresenca.Domain.Models;
 
 namespace SistemaPresenca.Application.UseCases.Commands.Sessions;
 
-public sealed class RegisterAttendanceCommandHandler(
+public sealed class RegisterAttendanceByTagIdCommandHandler(
     ISessionRepository sessionRepository,
     IUserRepository userRepository,
-    ILogger<RegisterAttendanceCommandHandler> logger) : ICommandHandler<RegisterAttendanceCommand, Result>
+    ILogger<RegisterAttendanceByTagIdCommandHandler> logger) : ICommandHandler<RegisterAttendanceByTagIdCommand, Result>
 {
-    public async Task<Result> HandleAsync(RegisterAttendanceCommand command, CancellationToken cancellationToken = default)
+    public async Task<Result> HandleAsync(RegisterAttendanceByTagIdCommand command, CancellationToken cancellationToken = default)
     {
-        var session = await sessionRepository.GetWithAttendancesAsync(command.SessionId, cancellationToken);
+        var session = await sessionRepository.GetOneAsync(x => x.Id == command.SessionId, ["Attendances"] , cancellationToken);
         if (session is null)
         {
             logger.LogError("Session with id {SessionId} - not found", command.SessionId);
             return Result.Failure(SessionErrors.NotFound);
         }
 
-        if (session.FinalizedAt is not null)
+        if (session.Status != SessionStatus.InProgress)
         {
-            logger.LogError("Session with id {SessionId} is already finished", command.SessionId);
-            return Result.Failure(SessionErrors.AlreadyFinished);
+            logger.LogError("Session with id {SessionId} is not in progress and cannot register attendances.", command.SessionId);
+            return Result.Failure(SessionErrors.NotInProgress);
         }
 
         var student = await userRepository.GetOneAsync(x => x.TagId == command.StudentTagId && x.Role == UserRole.Student, cancellationToken: cancellationToken);
@@ -41,7 +41,7 @@ public sealed class RegisterAttendanceCommandHandler(
             return Result.Failure(SessionErrors.StudentNotFound);
         }
 
-        if (studentAttendance.CheckOut is not null)
+        if (studentAttendance.CheckIn is not null && studentAttendance.CheckOut is not null)
         {
             logger.LogError("Student with tagId {StudentTagId} already has attendance registered for session {SessionId}", command.StudentTagId, command.SessionId);
             return Result.Failure(SessionErrors.StudentAttendanceAlreadyRegistered);
@@ -55,7 +55,8 @@ public sealed class RegisterAttendanceCommandHandler(
         await sessionRepository.UpdateAsync(session, cancellationToken);
 
         logger.LogInformation(
-            "Attendance" + studentAttendance.CheckOut is null ? "check-in" : "check-out" + " registered for student with tagId {StudentTagId} in session {SessionId}",
+            "Attendance {AttendanceType} registered for student with tagId {StudentTagId} in session {SessionId}",
+            studentAttendance.CheckOut is null ? "check-in" : "check-out",
             command.StudentTagId,
             command.SessionId);
 

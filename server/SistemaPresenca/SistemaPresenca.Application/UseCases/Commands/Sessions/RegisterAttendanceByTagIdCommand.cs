@@ -3,4 +3,4 @@ using SistemaPresenca.Domain.Models;
 
 namespace SistemaPresenca.Application.UseCases.Commands.Sessions;
 
-public sealed record RegisterAttendanceCommand(Guid SessionId, string StudentTagId) : ICommand<Result>;
+public sealed record RegisterAttendanceByTagIdCommand(Guid SessionId, string StudentTagId) : ICommand<Result>;
