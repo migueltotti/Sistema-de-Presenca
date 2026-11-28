@@ -109,6 +109,7 @@ public sealed class OpenRoomByTagIdCommandHandler(
 
         if (user.Role != UserRole.Professor)
         {
+            logger.LogInformation("Room {RoomId} - Only Professors can create and initiate class booking {BookingId}.", room.Id, nextBooking.Id);
             return Result.Failure(new Error("Room.InvalidBookingRole", "Apenas professores podem iniciar agendamentos de aula."));
         }
 
@@ -126,18 +127,15 @@ public sealed class OpenRoomByTagIdCommandHandler(
             session.Subject = nextBooking.Subject!;
             await sessionRepository.AddAsync(session, cancellationToken);
         }
-        else if (session is not null)
-        {
-            session.RoomId ??= room.Id;
-            session.InitiedAt = now;
-            await sessionRepository.UpdateAsync(session, cancellationToken);
-        }
+        
+        session!.RoomId ??= room.Id;
+        session.Initiate(user.Id);
+        
+        await sessionRepository.UpdateAsync(session, cancellationToken);
 
-        if (session is not null)
-        {
-            await mqttProducer.PublishAsync(room.MicrocontrollerId.ToLower(), session.ToStartSessionEvent(), cancellationToken);
-            logger.LogInformation("Auto-started attendance session {SessionId} for room {RoomId} via MQTT.", session.Id, room.Id);
-        }
+        await mqttProducer.PublishAsync(room.MicrocontrollerId.ToLower(), session.ToStartSessionEvent(), cancellationToken);
+         
+        logger.LogInformation("Auto-started attendance session {SessionId} for room {RoomId} via MQTT.", session.Id, room.Id);
 
         return Result.Success();
     }
