@@ -97,6 +97,6 @@ public class SessionsController(ICommandMediator commandMediator) : ControllerBa
             return BadRequest(result.Error);
         }
 
-        return Ok();
+        return Ok(result.Data);
     }
 }

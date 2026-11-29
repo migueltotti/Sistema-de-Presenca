@@ -11,7 +11,7 @@
 extern QueueHandle_t httpQueue;
 extern QueueHandle_t eventQueue;
 
-const char* API_BASE_URL       = "http://172.20.10.8:5247";
+const char* API_BASE_URL       = "http://192.168.15.3:5247";
 const char* API_KEY            = "API_DA_SILVA_JR";
 const char* MICROCONTROLLER_ID = "esp-room-b102";
 
@@ -51,9 +51,8 @@ static void montarUrlEBody(const HttpRequest& req, char* urlOut, size_t urlSize,
       break;
 
     case HTTP_REGISTRAR_PRESENCA:
-      snprintf(urlOut, urlSize, "%s/api/v1/sessions/%s/attendance",
-               API_BASE_URL, req.sessionId);
-      doc["studentTagId"] = req.uid;
+      snprintf(urlOut, urlSize, "%s/api/v1/sessions/%s/attendance/tag-id/%s",
+               API_BASE_URL, req.sessionId, req.uid);
       break;
   }
 
@@ -133,15 +132,29 @@ static void executarRequisicaoHttp(const HttpRequest& req) {
 
   Serial.printf("[http] Status %d | Resp: %s\n", statusCode, payload.c_str());
 
+  String mensagemResposta = payload;
+  mensagemResposta.trim();
+  if (mensagemResposta.length() >= 2 && mensagemResposta.startsWith("\"") && mensagemResposta.endsWith("\"")) {
+    mensagemResposta = mensagemResposta.substring(1, mensagemResposta.length() - 1);
+  }
+
   if (statusCode >= 200 && statusCode < 300) {
-    strlcpy(res.motivo, "OK", sizeof(res.motivo));
-    strlcpy(res.mensagem, "OK", sizeof(res.mensagem));
+    if (req.action == HTTP_REGISTRAR_PRESENCA && mensagemResposta.length() > 0) {
+      strlcpy(res.motivo, mensagemResposta.c_str(), sizeof(res.motivo));
+      strlcpy(res.mensagem, mensagemResposta.c_str(), sizeof(res.mensagem));
+    } else {
+      strlcpy(res.motivo, "OK", sizeof(res.motivo));
+      strlcpy(res.mensagem, "OK", sizeof(res.mensagem));
+    }
   } else {
     JsonDocument errDoc;
     if (!deserializeJson(errDoc, payload)) {
       const char* desc = errDoc["description"] | errDoc["message"] | "Acesso negado";
       strlcpy(res.motivo, desc, sizeof(res.motivo));
       strlcpy(res.mensagem, desc, sizeof(res.mensagem));
+    } else if (mensagemResposta.length() > 0) {
+      strlcpy(res.motivo, mensagemResposta.c_str(), sizeof(res.motivo));
+      strlcpy(res.mensagem, mensagemResposta.c_str(), sizeof(res.mensagem));
     } else {
       strlcpy(res.motivo, "Erro servidor", sizeof(res.motivo));
       strlcpy(res.mensagem, "Erro servidor", sizeof(res.mensagem));
