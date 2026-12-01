@@ -80,7 +80,8 @@ enum Fluxo : uint8_t {
   FLUXO_CONFIRMA_FINALIZAR,
   FLUXO_TRANCAR_AGUARDA_HTTP,
   FLUXO_CONFIRMA_ABRIR,
-  FLUXO_ABRIR_AGUARDA_HTTP
+  FLUXO_ABRIR_AGUARDA_HTTP,
+  FLUXO_PRESENCA_AGUARDA_HTTP
 };
 
 static_assert(sizeof(AppEvent) <= 160, "AppEvent grande demais para a fila");

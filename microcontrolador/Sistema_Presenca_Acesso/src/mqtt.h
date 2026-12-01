@@ -7,6 +7,7 @@
 #include <ArduinoJson.h>
 #include "types.h"
 #include "wifi_connection.h"
+#include "display.h"
 
 extern QueueHandle_t eventQueue;   // definida no main.cpp principal
 extern WiFiClient espClient;       // definida no wifi_connection.h
@@ -17,7 +18,7 @@ extern WiFiClient espClient;       // definida no wifi_connection.h
 static PubSubClient client(espClient);
 
 // MQTT Broker
-const char *mqtt_broker = "192.168.1.40";
+const char *mqtt_broker = "192.168.15.3";
 const char *topic = "esp-room-b102";
 const char *mqtt_username = "esp32";
 const char *mqtt_password = "1234";
@@ -132,6 +133,8 @@ void mqttTask(void*) {
     // 1) Wi-Fi
     if (WiFi.status() != WL_CONNECTED) {
       Serial.println("[mqtt] WiFi desconectado, tentando reconectar...");
+      mostrar(LADO_EXTERNO, "Wifi desconectado", "reconectando...", 3000);
+      mostrar(LADO_INTERNO, "Wifi desconectado", "reconectando...", 3000);
       connectToWiFi();
       vTaskDelay(pdMS_TO_TICKS(500));
       continue;

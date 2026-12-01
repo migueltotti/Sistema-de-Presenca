@@ -40,6 +40,12 @@ void atualizarDisplayExterno() {
           aulaAtiva ? "Aula em curso" : (portaFechada ? ">> Bloqueado  <<" : ">>  Liberado  <<"));
 }
 
+void atualizarDisplayInterno() {
+  mostrar(LADO_INTERNO,
+          aulaAtiva ? "Aproxime uma tag" : "Nenhuma aula",
+          aulaAtiva ? ">>            <<" : "em andamento");
+}
+
 void armarPrazo(uint32_t ms) {
   prazo = xTaskGetTickCount() + pdMS_TO_TICKS(ms);
 };
@@ -52,6 +58,7 @@ void voltarAoEstadoOcioso() {
   sessionIdParaRequisicao[0] = '\0';
   requestPendente = -1;
   atualizarDisplayExterno();
+  atualizarDisplayInterno();
 };
 
 void enviarRequisicaoTrancarPorta() {
@@ -98,6 +105,25 @@ void enviarRequisicaoAbrirPorta() {
   mostrar(LADO_EXTERNO, "Validando...", "Aguarde");
 };
 
+void enviarRequisicaoPresenca(const char* uid) {
+  HttpRequest req = {};
+  req.requestId = ++requestId;
+  req.action = HTTP_REGISTRAR_PRESENCA;
+  strlcpy(req.uid, uid, sizeof(req.uid));
+  strlcpy(req.sessionId, sessionId, sizeof(req.sessionId));
+
+  if (xQueueSend(httpQueue, &req, 0) != pdTRUE) {
+    mostrar(LADO_INTERNO, "Sistema ocupado", "Tente de novo", 2000);
+    voltarAoEstadoOcioso();
+    return;
+  }
+
+  requestPendente = req.requestId;
+  fluxo = FLUXO_PRESENCA_AGUARDA_HTTP;
+  armarPrazo(TIMEOUT_HTTP_MS);
+  mostrar(LADO_INTERNO, "Registrando...", "Aguarde");
+};
+
 void controllerTask(void*) {
   mostrar(LADO_INTERNO, "Sistema de", "Presenca pronto", 3000);
   mostrar(LADO_EXTERNO, "Sistema de", "Presenca pronto", 3000);
@@ -116,7 +142,10 @@ void controllerTask(void*) {
 
     if (xQueueReceive(eventQueue, &ev, tempoEspera) != pdTRUE) {
       Serial.printf("[ctrl] timeout no fluxo (estado %d)\n", (int)fluxo);
-      if (fluxo == FLUXO_TRANCAR_AGUARDA_HTTP || fluxo == FLUXO_ABRIR_AGUARDA_HTTP) {
+      if (fluxo == FLUXO_PRESENCA_AGUARDA_HTTP) {
+        mostrar(LADO_INTERNO, "Sem resposta", "Tente de novo", 2000);
+        voltarAoEstadoOcioso();
+      } else if (fluxo == FLUXO_TRANCAR_AGUARDA_HTTP || fluxo == FLUXO_ABRIR_AGUARDA_HTTP) {
         mostrar(LADO_EXTERNO, "Sem resposta", "Tente de novo", 2000);
         voltarAoEstadoOcioso();
       } else {
@@ -133,10 +162,11 @@ void controllerTask(void*) {
         if (fluxo != FLUXO_OCIOSO) break; // ignora caso ja tenha algum fluxo em andamento (ex.: confirmacao de fechar a porta)
 
         if (ev.tag.lado == LADO_INTERNO) {
-          // TODO: modificar depois para o caso de uso de abrir a porta
-          // TODO: publicar na httpQueue a requisição de presença do aluno
-          // e tratar o resultado em EVT_HTTP_RESULTADO (hoje é só o mock).
-          mostrar(LADO_INTERNO, "Presenca OK", "Maria Silva", 2000);
+          if (!aulaAtiva || sessionId[0] == '\0') {
+            mostrar(LADO_INTERNO, "Nenhuma aula", "em andamento", 2000);
+          } else {
+            enviarRequisicaoPresenca(ev.tag.uid);
+          }
         } else if (ev.tag.lado == LADO_EXTERNO) {
           if (portaFechada) {
             strlcpy(tagPendente, ev.tag.uid, sizeof(tagPendente));
@@ -248,8 +278,24 @@ void controllerTask(void*) {
       case EVT_HTTP_RESULTADO:
         // aguardando desenvolvimento da httpTask para testar
         // Ignora resultado atrasado/de outra requisição (ex.: já estourou o timeout)
-        if ((fluxo != FLUXO_TRANCAR_AGUARDA_HTTP && fluxo != FLUXO_ABRIR_AGUARDA_HTTP) || ev.http.requestId != requestPendente) {
+        if ((fluxo != FLUXO_TRANCAR_AGUARDA_HTTP && fluxo != FLUXO_ABRIR_AGUARDA_HTTP && fluxo != FLUXO_PRESENCA_AGUARDA_HTTP) || ev.http.requestId != requestPendente) {
           Serial.printf("[ctrl] resultado HTTP ignorado (id %d, esperado %d)\n", ev.http.requestId, requestPendente);
+          break;
+        }
+
+        if (fluxo == FLUXO_PRESENCA_AGUARDA_HTTP) {
+          if (ev.http.falhaDeRede) {
+            mostrar(LADO_INTERNO, "Sem conexão de", "internet", 2000);
+          } else if (ev.http.httpStatus == 200 && strcmp(ev.http.mensagem, "check-in") == 0) {
+            mostrar(LADO_INTERNO, "Check-in", "Presenca OK", 3000);
+          } else if (ev.http.httpStatus == 200 && strcmp(ev.http.mensagem, "check-out") == 0) {
+            mostrar(LADO_INTERNO, "Check-out", "Presenca OK", 3000);
+          } else if (ev.http.httpStatus > 300) {
+            mostrar(LADO_INTERNO, ev.http.mensagem, "Falha presenca", 3000);
+          } else {
+            mostrar(LADO_INTERNO, "Resposta invalida", "", 2000);
+          }
+          voltarAoEstadoOcioso();
           break;
         }
 
@@ -293,12 +339,16 @@ void setup() {
   readersInit();
   buttonsInit(); 
 
+   xTaskCreatePinnedToCore(displayTask,    "display",  4096, nullptr, 1, nullptr, 1);
+
+  mostrar(LADO_INTERNO, "Conectando a", "Internet...");
+  mostrar(LADO_EXTERNO, "Conectando a", "Internet...");
+
   connectToWiFi();
   mqttInit();
 
   xTaskCreatePinnedToCore(readerTask,     "reader",   4096, nullptr, 3, &readerTaskHandle, 1);
   xTaskCreatePinnedToCore(buttonTask,     "button",   2048, nullptr, 2, nullptr, 1);
-  xTaskCreatePinnedToCore(displayTask,    "display",  4096, nullptr, 1, nullptr, 1);
   xTaskCreatePinnedToCore(controllerTask, "ctrl",     4096, nullptr, 2, nullptr, 1);
   xTaskCreatePinnedToCore(httpTask,       "http",     8192, nullptr, 2, nullptr, 0);
   xTaskCreatePinnedToCore(mqttTask,       "mqtt",     4096, nullptr, 2, nullptr, 0);
