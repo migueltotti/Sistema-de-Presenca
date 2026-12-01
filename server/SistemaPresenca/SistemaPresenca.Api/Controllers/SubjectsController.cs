@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.AspNetCore.Mvc;
 using SistemaPresenca.Application.Requests.Subjects;
 using SistemaPresenca.Application.Responses.Subjects;
+using SistemaPresenca.Application.Responses.Users;
 using SistemaPresenca.Application.UseCases.Commands.Subjects;
 using SistemaPresenca.Application.UseCases.Queries.Subjects;
 using SistemaPresenca.Domain.Models;
@@ -76,6 +77,23 @@ public class SubjectsController(ICommandMediator commandMediator, IQueryMediator
         }
 
         return Ok();
+    }
+
+    [HttpGet("{id:guid}/students")]
+    [Authorize]
+    [ProducesResponseType(typeof(IEnumerable<GetUserResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(Error), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> GetSubjectStudentsAsync([FromRoute] Guid id, CancellationToken cancellationToken)
+    {
+        var result = await queryMediator.QueryAsync(new GetSubjectStudentsQuery(id), cancellationToken);
+
+        if (result.IsFailure)
+        {
+            return NotFound(result.Error);
+        }
+
+        return Ok(result.Data);
     }
 
     [HttpPost("{id:guid}/professors/{professorId:guid}")]

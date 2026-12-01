@@ -39,6 +39,15 @@ public static class SubjectMapper
             professor.Cpf);
     }
 
+    public static GetSubjectStudentResponse ToSubjectStudentResponse(this User student)
+    {
+        return new GetSubjectStudentResponse(
+            student.Id,
+            student.Name,
+            student.Email,
+            student.RegistrationId);
+    }
+
     public static UpdateSubjectRequest ToUpdateRequest(this Subject subject)
     {
         return new UpdateSubjectRequest(
