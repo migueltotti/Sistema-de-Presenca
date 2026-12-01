@@ -25,6 +25,7 @@ public class RoomConfiguration : BaseEntityConfiguration<Room>
             .HasMaxLength(50);
 
         builder.Property(r => r.Status)
+            .HasConversion<string>()
             .IsRequired();
 
         builder.HasMany(r => r.Sessions)

@@ -16,6 +16,7 @@ public class RoomBookingConfiguration : BaseEntityConfiguration<RoomBooking>
             .IsRequired(false);
 
         builder.Property(b => b.Type)
+            .HasConversion<string>()
             .IsRequired();
 
         builder.Property(b => b.AutoStartAttendance)
@@ -28,6 +29,7 @@ public class RoomBookingConfiguration : BaseEntityConfiguration<RoomBooking>
             .IsRequired();
 
         builder.Property(b => b.Status)
+            .HasConversion<string>()
             .IsRequired();
 
         builder.HasOne(b => b.Room)

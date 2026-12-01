@@ -1,7 +1,10 @@
+using System.Text.Json.Serialization;
+
 namespace SistemaPresenca.Domain.Enums;
 
+[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum RoomBookingType
 {
-    Class = 1,
-    Personal = 2
+    Class,
+    Personal
 }

@@ -18,6 +18,10 @@ public class SessionConfiguration : BaseEntityConfiguration<Session>
         builder.Property(s => s.FinalizedAt)
             .IsRequired(false);
 
+        builder.Property(s => s.Status)
+            .HasConversion<string>()
+            .IsRequired();
+
         builder.Property(s => s.TotalLessons)
             .IsRequired();
 
