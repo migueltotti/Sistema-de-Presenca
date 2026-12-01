@@ -40,7 +40,6 @@ public sealed class OpenRoomCommandHandler(
             return Result.Failure(RoomAccessPermissionErrors.PermissionInactive);
         }
 
-        // TODO: disparar comando de abertura via mensageria para o microcontrolador desta sala (implementar em conjunto — Parte 3)
         logger.LogInformation("Room {RoomId} is authorized to open for user {UserId}.", command.RoomId, command.UserId);
 
         return Result.Success();

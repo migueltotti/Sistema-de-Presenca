@@ -16,8 +16,6 @@ using SistemaPresenca.Domain.Models;
 
 namespace SistemaPresenca.Api.Controllers;
 
-// TODO: criar RoomBokingController
-
 [ApiController]
 [Route("api/v1/rooms")]
 public class RoomsController(ICommandMediator commandMediator, IQueryMediator queryMediator) : ControllerBase
