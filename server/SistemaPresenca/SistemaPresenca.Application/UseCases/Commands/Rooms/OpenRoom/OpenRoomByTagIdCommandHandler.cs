@@ -125,6 +125,8 @@ public sealed class OpenRoomByTagIdCommandHandler(
             var totalLessons = Math.Max(1, (int)Math.Round((nextBooking.EndsAt - nextBooking.StartsAt).TotalMinutes / 50.0));
             session = new Session(DateOnly.FromDateTime(now), TimeOnly.FromDateTime(nextBooking.StartsAt), TimeOnly.FromDateTime(nextBooking.EndsAt), totalLessons, nextBooking.SubjectId.Value, room.Id, user.Id, nextBooking.Id);
             session.Subject = nextBooking.Subject!;
+            session.Attendances.AddRange(session.Subject!.Students
+                .Select(student => new Attendance(session.Id, student.Id)));
             await sessionRepository.AddAsync(session, cancellationToken);
         }
         

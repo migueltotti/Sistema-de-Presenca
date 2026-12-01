@@ -7,9 +7,8 @@ public class Subject : BaseEntity
     public int TotalClasses { get; set; }
     public Guid MajorId { get; set; }
     public Major Major { get; set; }
-    //public IEnumerable<Guid> ProfessorIds { get; set; }
-    public List<User> Professors { get; set; }
-    public List<User> Students { get; set; }
+    public List<User> Professors { get; set; } = [];
+    public List<User> Students { get; set; } = [];
 
     private Subject() : base()
     {
@@ -22,8 +21,5 @@ public class Subject : BaseEntity
         TotalClasses = totalClasses;
         MajorId = majorId;
         Major = default!;
-        //ProfessorIds = [];
-        Professors = [];
-        Students = [];
     }
 }
