@@ -10,9 +10,8 @@ public static class SessionMappers
     public static Session ToEntity(this CreateSessionRequest request, Guid createdById)
     {
         return new Session(
-            request.Date,
-            request.ScheduledStartTime,
-            request.ScheduledEndTime,
+            request.StartsAt,
+            request.EndsAt,
             request.TotalLessons,
             request.SubjectId,
             request.RoomId,

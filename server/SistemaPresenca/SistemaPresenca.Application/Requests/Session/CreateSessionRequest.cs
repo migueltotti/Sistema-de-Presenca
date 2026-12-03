@@ -1,9 +1,8 @@
 ﻿namespace SistemaPresenca.Application.Requests.Session;
 
 public record CreateSessionRequest(
-    DateOnly Date,
-    TimeOnly ScheduledStartTime,
-    TimeOnly ScheduledEndTime,
+    DateTime StartsAt,
+    DateTime EndsAt,
     Guid SubjectId,
     Guid RoomId,
     int TotalLessons,

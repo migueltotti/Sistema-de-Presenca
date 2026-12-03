@@ -11,7 +11,7 @@ public sealed record GetRoomBookingResponse(
     DateTime StartsAt,
     DateTime EndsAt,
     RoomBookingStatus Status,
-    Guid SessionId);
+    Guid? SessionId);
 
 public sealed record RoomResponse(
     Guid Id,

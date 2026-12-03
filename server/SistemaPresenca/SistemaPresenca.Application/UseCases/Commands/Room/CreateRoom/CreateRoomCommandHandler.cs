@@ -24,8 +24,10 @@ public sealed class CreateRoomCommandHandler(
             return Result.Failure(RoomErrors.NameAlreadyExists);
         }
 
-        var roomWithSameMicrocontrollerId = await roomRepository.GetOneAsync(
-            x => x.MicrocontrollerId == command.Request.MicrocontrollerId, cancellationToken: cancellationToken);
+        var roomWithSameMicrocontrollerId = await roomRepository.GetOneAsync(x => 
+            x.MicrocontrollerId == command.Request.MicrocontrollerId &&
+            !string.IsNullOrEmpty(x.MicrocontrollerId),
+            cancellationToken: cancellationToken);
 
         if (roomWithSameMicrocontrollerId is not null)
         {

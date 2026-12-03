@@ -32,7 +32,7 @@ public class CreateSessionCommandHandler(
             return Result<CreateSessionResponse>.Failure(SubjectErrors.NotFound);
         }
 
-        if (!subject.Students.Any())
+        if (subject.Students.Count == 0)
         {
             logger.LogError("Subject with id {SubjectId} must have at least one student to create a session.", command.Request.SubjectId);
             return Result<CreateSessionResponse>.Failure(SubjectErrors.StudentsRequiredToCreateSession);
@@ -47,8 +47,9 @@ public class CreateSessionCommandHandler(
 
         var existingRoomBooking = await roomBookingRepository.GetOneAsync(x =>
             x.RoomId == command.Request.RoomId &&
-            x.StartsAt < new DateTime(command.Request.Date, command.Request.ScheduledEndTime, DateTimeKind.Utc) &&
-            x.EndsAt > new DateTime(command.Request.Date, command.Request.ScheduledStartTime, DateTimeKind.Utc),
+            x.StartsAt < command.Request.EndsAt &&
+            x.EndsAt > command.Request.StartsAt &&
+            x.Status == RoomBookingStatus.Scheduled,
             cancellationToken: cancellationToken);
 
         if (existingRoomBooking is not null)
@@ -69,7 +70,7 @@ public class CreateSessionCommandHandler(
         newSession.Attendances.AddRange(subject.Students
             .Select(student => new Attendance(newSession.Id, student.Id)));
 
-        newSession.RoomBooking = newSession.ToSessionRoomBooking(subject.Professors.FirstOrDefault(), userId, command.Request.AutoStartAttendance);
+        newSession.RoomBooking = newSession.ToSessionRoomBookingEntity(subject.Professors.FirstOrDefault(), userId, command.Request.AutoStartAttendance);
 
         await sessionRepository.AddAsync(newSession, cancellationToken);
 

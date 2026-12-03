@@ -254,14 +254,14 @@ namespace SistemaPresenca.Infrastructure.Migrations
                     b.Property<Guid?>("CreatedById")
                         .HasColumnType("uuid");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
-
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("DeletedByAdminId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime>("EndsAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("FinalizedAt")
                         .HasColumnType("timestamp with time zone");
@@ -275,14 +275,11 @@ namespace SistemaPresenca.Infrastructure.Migrations
                     b.Property<Guid?>("RoomId")
                         .HasColumnType("uuid");
 
-                    b.Property<TimeOnly>("ScheduledEndTime")
-                        .HasColumnType("time without time zone");
-
-                    b.Property<TimeOnly>("ScheduledStartTime")
-                        .HasColumnType("time without time zone");
-
                     b.Property<Guid?>("StartedById")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
                         .IsRequired()

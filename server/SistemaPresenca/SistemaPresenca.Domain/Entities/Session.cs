@@ -4,9 +4,8 @@ namespace SistemaPresenca.Domain.Entities;
 
 public class Session : BaseEntity
 {
-    public DateOnly Date { get; set; }
-    public TimeOnly ScheduledStartTime { get; set; }
-    public TimeOnly ScheduledEndTime { get; set; }
+    public DateTime StartsAt { get; set; }
+    public DateTime EndsAt { get; set; }
     public Guid? StartedById { get; set; }
     public User? StartedBy { get; set; }
     public DateTime? InitiedAt { get; set; }
@@ -17,7 +16,7 @@ public class Session : BaseEntity
     public Subject Subject { get; set; }
     public Guid? RoomId { get; set; }
     public Room? Room { get; set; }
-    public List<Attendance> Attendances { get; set; }
+    public List<Attendance> Attendances { get; set; } = [];
     public Guid? RoomBookingId { get; set; }
     public RoomBooking? RoomBooking { get; set; }
 
@@ -25,17 +24,15 @@ public class Session : BaseEntity
     {
     }
 
-    public Session(DateOnly date, TimeOnly scheduledStartTime, TimeOnly scheduledEndTime, int totalLessons, Guid subjectId, Guid roomId, Guid? createdById, Guid? roomBookingId = null) : base(createdById)
+    public Session(DateTime startsAt, DateTime endsAt, int totalLessons, Guid subjectId, Guid roomId, Guid? createdById, Guid? roomBookingId = null) : base(createdById)
     {
-        Date = date;
-        ScheduledStartTime = scheduledStartTime;
-        ScheduledEndTime = scheduledEndTime;
+        StartsAt = startsAt;
+        EndsAt = endsAt;
         TotalLessons = totalLessons;
         SubjectId = subjectId;
         RoomId = roomId;
         Status = SessionStatus.Scheduled;
         RoomBookingId = roomBookingId;
-        Attendances = [];
 
         Subject = default!;
     }
