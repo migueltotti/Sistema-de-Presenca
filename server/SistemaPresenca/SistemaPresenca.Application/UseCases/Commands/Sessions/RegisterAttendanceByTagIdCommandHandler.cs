@@ -1,5 +1,6 @@
 ﻿using LiteBus.Commands.Abstractions;
 using Microsoft.Extensions.Logging;
+using SistemaPresenca.Application.Interfaces;
 using SistemaPresenca.Domain.Enums;
 using SistemaPresenca.Domain.Errors;
 using SistemaPresenca.Domain.Interfaces.Repositories;
@@ -10,6 +11,7 @@ namespace SistemaPresenca.Application.UseCases.Commands.Sessions;
 public sealed class RegisterAttendanceByTagIdCommandHandler(
     ISessionRepository sessionRepository,
     IUserRepository userRepository,
+    IUserContextProvider userContextProvider,
     ILogger<RegisterAttendanceByTagIdCommandHandler> logger) : ICommandHandler<RegisterAttendanceByTagIdCommand, Result<string>>
 {
     public async Task<Result<string>> HandleAsync(RegisterAttendanceByTagIdCommand command, CancellationToken cancellationToken = default)
@@ -48,19 +50,26 @@ public sealed class RegisterAttendanceByTagIdCommandHandler(
         }
 
         if (studentAttendance.CheckIn is null)
+        {
             studentAttendance.CheckIn = DateTime.UtcNow;
+            studentAttendance.CheckInRegisteredBy = userContextProvider.User.Email;
+        }
         else
+        {
             studentAttendance.CheckOut = DateTime.UtcNow;
+            studentAttendance.CheckOutRegisteredBy = userContextProvider.User.Email;
+        }
 
         await sessionRepository.UpdateAsync(session, cancellationToken);
 
         var attendanceType = studentAttendance.CheckOut is null ? "check-in" : "check-out";
 
         logger.LogInformation(
-            "Attendance {AttendanceType} registered for student with tagId {StudentTagId} in session {SessionId}",
+            "Attendance {AttendanceType} registered for student with tagId {StudentTagId} in session {SessionId} by User {UserEmail}",
             attendanceType,
             command.StudentTagId,
-            command.SessionId);
+            command.SessionId,
+            userContextProvider.User.Email);
 
         return Result<string>.Success(attendanceType);
     }

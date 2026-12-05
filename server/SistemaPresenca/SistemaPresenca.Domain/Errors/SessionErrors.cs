@@ -20,6 +20,10 @@ public static class SessionErrors
         "SessionErrors.NotInProgress",
         "Session with provided id is not in progress.");
 
+    public static Error NotInProgressOrCompleted => new(
+        "SessionErrors.NotInProgressOrCompleted",
+        "Session with provided id is not in progress or completed.");
+
     public static Error StudentNotFound => new(
         "SessionErrors.StudentNotFound",
         "Student with provided tag id not found at session."
@@ -28,5 +32,10 @@ public static class SessionErrors
     public static Error StudentAttendanceAlreadyRegistered => new(
         "SessionErrors.StudentAttendanceAlreadyRegistered",
         "Student with provided tag id has already registered attendance for this session."
+    );
+
+    public static Error InvalidNumberOfLessons => new(
+        "SessionErrors.InvalidNumberOfLessons",
+        "Requested number of lessons exceeds the total lessons for this session."
     );
 }

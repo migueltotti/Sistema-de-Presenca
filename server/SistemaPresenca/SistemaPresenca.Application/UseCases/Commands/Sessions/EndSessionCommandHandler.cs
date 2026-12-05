@@ -57,7 +57,7 @@ public sealed class EndSessionCommandHandler(
 
         await sessionRepository.UpdateAsync(session, cancellationToken);
 
-        await mqttProducer.PublishAsync(session.Room.MicrocontrollerId, session.ToEndSessionEvent(), cancellationToken);
+        await mqttProducer.PublishAsync(session.Room?.MicrocontrollerId ?? "", session.ToEndSessionEvent(), cancellationToken);
 
         logger.LogInformation("Session with id {SessionId} - finalized successfully", command.SessionId);
 

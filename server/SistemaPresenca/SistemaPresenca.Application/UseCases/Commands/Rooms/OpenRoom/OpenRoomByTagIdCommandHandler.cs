@@ -1,5 +1,6 @@
 using LiteBus.Commands.Abstractions;
 using Microsoft.Extensions.Logging;
+using SistemaPresenca.Domain.Constants;
 using SistemaPresenca.Application.Interfaces;
 using SistemaPresenca.Application.Mappers;
 using SistemaPresenca.Domain.Entities;
@@ -122,7 +123,7 @@ public sealed class OpenRoomByTagIdCommandHandler(
         var session = nextBooking.Session;
         if (session is null && nextBooking.SubjectId.HasValue)
         {
-            var totalLessons = Math.Max(1, (int)Math.Round((nextBooking.EndsAt - nextBooking.StartsAt).TotalMinutes / 50.0));
+            var totalLessons = Math.Max(1, (int)Math.Round((nextBooking.EndsAt - nextBooking.StartsAt).TotalMinutes / SistemaPresencaConstants.LessionDurationInMinutes));
             session = new Session(nextBooking.StartsAt, nextBooking.EndsAt, totalLessons, nextBooking.SubjectId.Value, room.Id, user.Id, nextBooking.Id);
             session.Subject = nextBooking.Subject!;
             session.Attendances.AddRange(session.Subject!.Students

@@ -8,6 +8,8 @@ public class Attendance
     public User Student { get; set; }
     public DateTime? CheckIn { get; set; }
     public DateTime? CheckOut { get; set; }
+    public string? CheckInRegisteredBy { get; set; }
+    public string? CheckOutRegisteredBy { get; set; }
 
     private Attendance()
     {

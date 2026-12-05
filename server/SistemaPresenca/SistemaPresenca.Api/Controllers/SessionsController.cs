@@ -13,6 +13,10 @@ namespace SistemaPresenca.Api.Controllers;
 [Route("api/v1/sessions")]
 public class SessionsController(ICommandMediator commandMediator) : ControllerBase
 {
+    // TODO: Implementar o endpoint de listar sessões, com paginação e filtros, mostrando os registros de presença, disciplina e professores.
+
+    // TODO: Implementar endpoint para atualizar uma sessão, permitindo alterar o numero total de aulas e a sala na qual será ministrada, desde que a sessão ainda não tenha sido iniciada.
+
     [HttpPost]
     [Authorize("AdminOrProfessor")]
     [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
@@ -30,6 +34,7 @@ public class SessionsController(ICommandMediator commandMediator) : ControllerBa
         return Ok(result.Data);
     }
 
+    // TOOD: atualizar esse endpoint para servir como "inicio do registro de presença na sala (microcontrolador)".
     [HttpPost("{id:guid}/continue")]
     [Authorize("AdminOrProfessor")]
     [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
@@ -47,7 +52,8 @@ public class SessionsController(ICommandMediator commandMediator) : ControllerBa
         return Ok();
     }
 
-    // Esse endpoint só será chamado pela interface web, para finalizar a aula ao fechar a porta o endpoint é o /api/v1/rooms/microcontroller/{microcontrollerId}/close/tag-id/{tagId}
+    // Esse endpoint só será chamado pela interface web
+    // para finalizar a aula ao fechar a porta o endpoint é o /api/v1/rooms/microcontroller/{microcontrollerId}/close/tag-id/{tagId}
     [HttpPost("{id:guid}/end")]
     [Authorize("AdminOrProfessor")]
     [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
@@ -65,20 +71,23 @@ public class SessionsController(ICommandMediator commandMediator) : ControllerBa
         return Ok();
     }
 
-    // TODO: modificar esse endpoint para passar o id do usuário/aluno na rota.
-    // Vamos separar as rotinas de registrar presença pelo esp e pela interface web.
     [HttpPost("{id:guid}/attendance/{userId:guid}")]
+    [Authorize("AdminOrProfessor")]
     [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(Error), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult> RegisterAttendanceAsync([FromRoute] Guid id, [FromRoute] Guid userId, CancellationToken cancellationToken)
+    public async Task<ActionResult> RegisterAttendanceAsync(
+        [FromRoute] Guid id,
+        [FromRoute] Guid userId,
+        [FromBody] RegisterAttendanceRequest request,
+        CancellationToken cancellationToken)
     {
-        // var result = await commandMediator.SendAsync(new RegisterAttendanceByTagIdCommand(id, userId), cancellationToken);
-        //
-        // if (result.IsFailure)
-        // {
-        //     return BadRequest(result.Error);
-        // }
+        var result = await commandMediator.SendAsync(new RegisterAttendanceCommand(id, userId, request), cancellationToken);
+
+        if (result.IsFailure)
+        {
+            return BadRequest(result.Error);
+        }
 
         return Ok();
     }

@@ -1,4 +1,5 @@
-﻿using SistemaPresenca.Domain.Enums;
+﻿using SistemaPresenca.Domain.Constants;
+using SistemaPresenca.Domain.Enums;
 
 namespace SistemaPresenca.Domain.Entities;
 
@@ -48,5 +49,15 @@ public class Session : BaseEntity
     {
         FinalizedAt = DateTime.UtcNow;
         Status = SessionStatus.Completed;
+    }
+
+    public void RegisterAttendance(Guid userId, int numberOfLessons, string registeredBy)
+    {
+        var attendance = Attendances.First(x => x.StudentId == userId);
+
+        attendance.CheckIn = this.InitiedAt;
+        attendance.CheckOut = this.InitiedAt!.Value.AddMinutes(numberOfLessons * SistemaPresencaConstants.LessionDurationInMinutes);
+        attendance.CheckInRegisteredBy = registeredBy;
+        attendance.CheckOutRegisteredBy = registeredBy;
     }
 }

@@ -33,8 +33,14 @@ namespace SistemaPresenca.Infrastructure.Migrations
                     b.Property<DateTime?>("CheckIn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("CheckInRegisteredBy")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("CheckOut")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CheckOutRegisteredBy")
+                        .HasColumnType("text");
 
                     b.HasKey("StudentId", "SessionId");
 
