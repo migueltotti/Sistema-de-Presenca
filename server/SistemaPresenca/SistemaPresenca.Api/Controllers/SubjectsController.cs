@@ -16,6 +16,7 @@ namespace SistemaPresenca.Api.Controllers;
 [Route("api/v1/subjects")]
 public class SubjectsController(ICommandMediator commandMediator, IQueryMediator queryMediator) : ControllerBase
 {
+    // TODO: implementar filtro de disciplinas para students e professors buscando apenas as que eles pertencem.
     [HttpGet]
     [Authorize]
     [ProducesResponseType(typeof(IEnumerable<GetSubjectResponse>), StatusCodes.Status200OK)]

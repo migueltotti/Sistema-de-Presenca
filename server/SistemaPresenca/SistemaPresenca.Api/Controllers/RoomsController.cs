@@ -20,6 +20,7 @@ namespace SistemaPresenca.Api.Controllers;
 [Route("api/v1/rooms")]
 public class RoomsController(ICommandMediator commandMediator, IQueryMediator queryMediator) : ControllerBase
 {
+    // TODO: implementar filtro de salas para students e professors buscando apenas as que eles tem acesso.
     [HttpGet]
     [Authorize("AdminOrProfessor")]
     [ProducesResponseType(typeof(IEnumerable<GetRoomResponse>), StatusCodes.Status200OK)]

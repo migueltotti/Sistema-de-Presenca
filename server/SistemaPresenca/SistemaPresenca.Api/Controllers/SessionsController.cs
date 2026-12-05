@@ -17,6 +17,7 @@ public class SessionsController(ICommandMediator commandMediator) : ControllerBa
 
     // TODO: Implementar endpoint para atualizar uma sessão, permitindo alterar o numero total de aulas e a sala na qual será ministrada, desde que a sessão ainda não tenha sido iniciada.
 
+    // TODO: retirar o campo endsAt da requisição de criar aula e gerar ele a partir do totalLessions e startsAt.
     [HttpPost]
     [Authorize("AdminOrProfessor")]
     [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]

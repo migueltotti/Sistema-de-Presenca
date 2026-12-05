@@ -16,6 +16,7 @@ namespace SistemaPresenca.Api.Controllers;
 [Route("api/v1/majors")]
 public sealed class MajorsController(ICommandMediator commandMediator, IQueryMediator queryMediator) : ControllerBase
 {
+    // TODO: implementar filtro de cursos para students e professors buscando apenas as que eles pertencem.
     [HttpGet]
     [Authorize]
     [ProducesResponseType(typeof(IEnumerable<GetMajorsResponse>), StatusCodes.Status200OK)]
